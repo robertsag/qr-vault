@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>QR Vault</title>
+<meta name="claude:search" content="A mobile QR code scanner and log. Scan a code with the camera or from a photo and save it with the GPS location, place name, date and a note, then browse and search saved scans by day. Like a personal QR history or scan diary.">
+<meta name="description" content="Scan QR codes and keep them with the place and date you found them.">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e0e0e" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="QR Vault">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <h1>QR Vault</h1>
+  <span id="count" class="count"></span>
+</header>
+
+<main>
+  <!-- SCAN -->
+  <section id="view-scan" class="view">
+    <div class="stage">
+      <video id="video" playsinline muted></video>
+      <div class="frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div id="camMsg" class="cam-msg" hidden>
+        <p id="camMsgText">Camera is off.</p>
+        <button id="startCam" class="btn primary">Start camera</button>
+      </div>
+    </div>
+    <div class="scan-bar">
+      <p id="scanHint" class="hint">Point the camera at a QR code</p>
+      <label class="btn ghost file">
+        From photo
+        <input id="photoInput" type="file" accept="image/*">
+      </label>
+    </div>
+    <p id="locStatus" class="loc-status"></p>
+  </section>
+
+  <!-- HISTORY -->
+  <section id="view-list" class="view" hidden>
+    <div class="list-tools">
+      <input id="search" type="search" placeholder="Search content, place, note" autocomplete="off">
+    </div>
+    <div id="list"></div>
+    <div id="empty" class="empty" hidden>
+      <p class="big">Nothing saved yet</p>
+      <p>Scan a code and it appears here with where and when you found it.</p>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="view-more" class="view" hidden>
+    <h2>Your data</h2>
+    <p>Everything stays on this device, in this browser. Back it up now and then.</p>
+    <div class="row-btns">
+      <button id="exportBtn" class="btn">Export backup (.json)</button>
+      <label class="btn file">Import backup<input id="importInput" type="file" accept="application/json,.json"></label>
+    </div>
+    <h2>Location</h2>
+    <label class="check"><input id="optGeo" type="checkbox" checked> Record GPS position with each scan</label>
+    <label class="check"><input id="optName" type="checkbox"> Look up a place name automatically (sends coordinates to OpenStreetMap)</label>
+    <h2>Danger zone</h2>
+    <button id="wipeBtn" class="btn danger">Delete all scans</button>
+    <p id="storageInfo" class="small"></p>
+  </section>
+</main>
+
+<nav class="tabs">
+  <button data-view="scan" class="on">Scan</button>
+  <button data-view="list">Saved</button>
+  <button data-view="more">Settings</button>
+</nav>
+
+<!-- Save / detail sheet -->
+<div id="sheet" class="sheet" hidden>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-head">
+      <h2 id="sheetTitle">New scan</h2>
+      <button id="sheetClose" class="x" aria-label="Close">✕</button>
+    </div>
+    <div class="sheet-body">
+      <img id="shotImg" class="shot" alt="Captured QR code">
+      <p id="kind" class="kind"></p>
+      <p id="content" class="content"></p>
+      <div class="row-btns" id="contentActions"></div>
+
+      <label for="place">Place</label>
+      <div class="place-row">
+        <input id="place" type="text" placeholder="e.g. Café on Main St">
+        <button id="lookupBtn" class="btn ghost" type="button">Look up</button>
+      </div>
+      <p id="coords" class="small"></p>
+
+      <label for="when">Date and time</label>
+      <input id="when" type="datetime-local">
+
+      <label for="note">Note</label>
+      <textarea id="note" rows="2" placeholder="Optional"></textarea>
+    </div>
+    <div class="sheet-foot">
+      <button id="deleteBtn" class="btn danger" hidden>Delete</button>
+      <button id="saveBtn" class="btn primary">Save</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<canvas id="work" hidden></canvas>
+
+<script src="jsQR.js"></script>
+<script src="db.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
